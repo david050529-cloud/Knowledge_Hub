@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "knowledge-hub"
+version = "0.1.0"
+description = "Local-first, LLM-assisted research knowledge repository"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Knowledge Hub contributors" }]
+dependencies = [
+  "pymupdf>=1.24",
+  "openai>=1.55",
+  "numpy>=1.26",
+  "networkx>=3.2",
+  "pyvis>=0.3.2",
+]
+
+[project.optional-dependencies]
+ui = ["streamlit>=1.38"]
+faiss = ["faiss-cpu>=1.8"]
+dev = ["pytest>=8", "ruff>=0.6"]
+all = [
+  "streamlit>=1.38",
+  "faiss-cpu>=1.8",
+  "pytest>=8",
+  "ruff>=0.6",
+]
+
+[project.scripts]
+kh = "kh.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["kh*"]
+
+[tool.setuptools.package-data]
+kh = ["templates/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

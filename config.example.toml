@@ -1,0 +1,60 @@
+# Knowledge Hub 配置文件
+# 相对路径以本配置文件所在目录为基准。
+
+[app]
+data_dir = "data"
+language = "zh"                 # zh / en，决定 AI 生成内容的主要语言
+taxonomy_file = "taxonomy.toml" # 研究领域标签体系
+
+[chunking]
+target_chars = 1400
+overlap_chars = 180
+min_chars = 80
+index_full_text = true          # 将分块正文纳入 SQLite FTS5（不包含参考文献）
+
+[llm]
+# provider:
+#   ollama  - 本机 Ollama（通过 OpenAI 兼容 /v1 接口）
+#   openai  - 任意 OpenAI 兼容接口（OpenAI、DeepSeek、通义、vLLM、LM Studio 等）
+#   mock    - 不调用大模型，只用本地启发式规则生成可读摘要（用于离线演示/测试）
+provider = "ollama"
+base_url = "http://localhost:11434/v1"
+model = "qwen2.5:7b-instruct"
+api_key_env = "OLLAMA_API_KEY"  # API key 只从环境变量读取，不写入此文件
+temperature = 0.1
+max_output_tokens = 3000
+timeout_seconds = 180
+max_retries = 2
+json_retries = 1
+max_input_chars = 30000
+on_error = "fallback"           # fallback: 失败后降级为本地摘要；fail: 中止本次分析
+
+[embedding]
+# provider:
+#   ollama  - 本机 Ollama 的 embedding 接口
+#   openai  - 任意 OpenAI 兼容 embedding 接口
+#   hashing - 完全离线的哈希向量（无需模型，但语义能力有限）
+provider = "ollama"
+base_url = "http://localhost:11434/v1"
+model = "nomic-embed-text"
+api_key_env = "OLLAMA_API_KEY"
+batch_size = 32
+timeout_seconds = 120
+max_retries = 2
+dimension = 768                 # 仅 hashing 使用
+
+[privacy]
+# 默认拒绝任何非本机地址。如果要把论文内容发给云端 API，必须显式改为 true。
+# trusted_hosts 用于显式信任的局域网自建服务（例如 192.168.1.20）。
+allow_remote_llm = false
+allow_remote_embedding = false
+trusted_hosts = []
+
+[retrieval]
+use_faiss = true                # 未安装 faiss-cpu 时自动回退到 NumPy 精确检索
+keyword_limit = 50
+semantic_limit = 50
+result_limit = 10
+rrf_k = 60
+keyword_weight = 1.0
+semantic_weight = 1.0

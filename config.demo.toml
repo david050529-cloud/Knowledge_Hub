@@ -1,0 +1,39 @@
+# 离线演示配置：不调用任何模型服务。
+# 用法：$env:KH_CONFIG="config.demo.toml"; kh add .\your.pdf
+# 生成的是“本地规则摘要 + 哈希向量”，只用于验证流程，不代表模型分析质量。
+
+[app]
+data_dir = "demo_data"
+language = "zh"
+taxonomy_file = "taxonomy.toml"
+
+[chunking]
+target_chars = 1400
+overlap_chars = 180
+min_chars = 80
+index_full_text = true
+
+[llm]
+provider = "mock"
+model = "offline-heuristic"
+on_error = "fallback"
+max_input_chars = 30000
+
+[embedding]
+provider = "hashing"
+model = "offline-hash"
+dimension = 768
+
+[privacy]
+allow_remote_llm = false
+allow_remote_embedding = false
+trusted_hosts = []
+
+[retrieval]
+use_faiss = true
+keyword_limit = 50
+semantic_limit = 50
+result_limit = 10
+rrf_k = 60
+keyword_weight = 1.0
+semantic_weight = 1.0
